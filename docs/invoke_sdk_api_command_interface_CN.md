@@ -2,27 +2,23 @@
 本文档介绍了如何通过SDK向雷达发送PTC指令，获取雷达的信息或者设置雷达参数
 
 ## 准备
-进入 [ptc_tool.cc](../tool_ptc/ptc_tool.cc) 
-
-选择需要的通讯指令
+在 [ptc_tool.cc](../tool_ptc/ptc_tool.cc) 中，取消注释需要启用的 `#define`，
+保留注释则禁用对应功能：
 
 ```cpp
-// #define SET_NET
-// #define SET_DES_IP_AND_PORT
+#define SET_NET
+#define SET_DES_IP_AND_PORT
 // #define SET_RETURN_MODE
 // #define SET_SYNC_ANGLE
 // #define SET_STANDBY_MODE
 // #define SET_SPIN_SPEED
-
-#define DEFINE_YOURSELF
+// #define DEFINE_YOURSELF
 ```
-1. **`SET_NET`** ： 设置雷达配置信息
-2. **`SET_DES_IP_AND_PORT`** ： 设置雷达点云目的信息
-3. **`SET_RETURN_MODE`** ： 设置雷达回波模式
-4. **`SET_SYNC_ANGLE`** ： 设置雷达同步角
-5. **`SET_STANDBY_MODE`** ： 设置雷达工作模式
-6. **`SET_SPIN_SPEED`** ： 设置雷达转速信息
-7. **`DEFINE_YOURSELF`** ： 自定义命令
+
+- 启用的功能会在运行时询问是否修改对应配置。
+- 输入 `y` 进行配置，输入 `n` 跳过。参数提示会显示默认值，直接按回车使用默认值。
+- 选择的配置会在最终确认后才应用。
+- 应用前按 Ctrl+C 可退出，且不会修改配置。
 
 ## 操作
 ### 1 编译
@@ -38,14 +34,16 @@ make
 ### 2 运行
 成功编译后，在`build`文件夹下运行生成的`ptc_tool`可执行文件。
 
-执行时需要添加 **雷达的IP地址** 和 **PTC通讯端口**
+运行时需要指定 **雷达 IP 地址**，可选指定 **PTC 通讯端口**（默认为 `9347`）：
 
 ```bash
 ./ptc_tool 192.168.1.201 9347
 ```
 
-## 更多参考
-以下介绍几个常见的示例程序。
+如果连接失败，请检查主机网络配置，并根据提示输入雷达 IP 地址和 PTC 端口。
+程序会重试一次；如果再次连接失败则退出。
+
+## 参考
 #### 1 设置雷达目的IP
 设置目的IP和相关端口号
 ```cpp
@@ -58,8 +56,8 @@ uint16_t gps_udp_port = 10110;  //设置gps端口
 SetDesIpandPort succeeded!
 ```
 
-#### 2 设置雷达IP
-设置IP、子网掩码、网关和VLAN
+#### 2 设置网络配置
+设置 IP、子网掩码、网关和 VLAN：
 ```cpp
 std::string net_IP = "192.168.1.201";  //设置雷达IP
 std::string net_mask = "255.255.255.0";  //设置子网掩码
@@ -71,10 +69,10 @@ uint16_t vlan_ID = 0;  //设置VLAN ID
 ```log
 SetNet succeeded!
 ```
-**注意：设置雷达IP后运行会终止，需要重新设置网络配置为雷达对应的IP后，再继续进行其它操作**
+> 注意：执行该命令后程序可能会终止。请先根据新的雷达 IP 重新配置主机网络，再继续进行后续操作。
 
 #### 3 获取雷达角度校准文件
-在[ptc_tool.cc](../tool_ptc/ptc_tool.cc)中使用 `DEFINE_YOURSELF`, 添加保存逻辑，会在build目录下生成correction文件
+在 [ptc_tool.cc](../tool_ptc/ptc_tool.cc) 中启用 `DEFINE_YOURSELF` 并添加保存逻辑，会在 `build` 目录下生成名为 `correction.dat` 的校准文件：
 ```cpp
 #ifdef DEFINE_YOURSELF
     u8Array_t dataIn;       
