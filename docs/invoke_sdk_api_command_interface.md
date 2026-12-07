@@ -2,27 +2,23 @@
 This document describes how to send PTC commands to the LiDAR through the SDK in order to retrieve LiDAR information or configure its parameters.
 
 ## Preparation
-Open the file [ptc_tool.cc](../tool_ptc/ptc_tool.cc).
-
-Select the desired communication command:
+In [ptc_tool.cc](../tool_ptc/ptc_tool.cc), uncomment the `#define` for each section you want to include,
+or leave it commented to disable that section:
 
 ```cpp
-// #define SET_NET
-// #define SET_DES_IP_AND_PORT
+#define SET_NET
+#define SET_DES_IP_AND_PORT
 // #define SET_RETURN_MODE
 // #define SET_SYNC_ANGLE
 // #define SET_STANDBY_MODE
 // #define SET_SPIN_SPEED
-
-#define DEFINE_YOURSELF
+// #define DEFINE_YOURSELF
 ```
-1. **`SET_NET`** : Set LiDAR network configuration
-2. **`SET_DES_IP_AND_PORT`** : Set destination IP and port for point cloud data
-3. **`SET_RETURN_MODE`** : Set return mode of the LiDAR
-4. **`SET_SYNC_ANGLE`** : Set sync angle 
-5. **`SET_STANDBY_MODE`** : Set operating mode of the LiDAR
-6. **`SET_SPIN_SPEED`** : Set spin speed of the LiDAR
-7. **`DEFINE_YOURSELF`** : Custom command
+
+- Enabled sections ask whether to modify their setting at runtime.
+- Enter `y` to configure or `n` to skip. Prompts show default values, and pressing Enter uses the default.
+- The selected settings are applied only after a final confirmation.
+- Press Ctrl+C before applying to exit without changing settings.
 
 ## Steps
 ### 1 Compilation
@@ -38,11 +34,16 @@ make
 ### 2 Run
 After successful compilation, run the generated executable file `ptc_tool` inside the `build` directory.
 
-When executing, you need to provide the **LiDAR's IP address** and the **PTC communication port**:
+Run with the **LiDAR's IP address** and an optional **PTC communication port**
+(default `9347`):
 
 ```bash
 ./ptc_tool 192.168.1.201 9347
 ```
+
+If the connection fails, check the host network configuration and enter the
+device IP address and PTC port when prompted. The tool retries once and exits
+if the second connection fails.
 
 ## Reference
 
