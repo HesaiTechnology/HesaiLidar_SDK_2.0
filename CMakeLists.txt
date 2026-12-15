@@ -147,6 +147,14 @@ if(BUILD_TESTING)
         udpParser_lib
     )
     add_test(NAME firetimes_path_test COMMAND firetimes_path_test)
+
+    add_executable(pcap_link_type_test
+        test/pcap_link_type_test.cc
+    )
+    target_link_libraries(pcap_link_type_test PRIVATE
+        source_lib
+    )
+    add_test(NAME pcap_link_type_test COMMAND pcap_link_type_test)
 endif(BUILD_TESTING)
 
 # ============================================
