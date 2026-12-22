@@ -516,7 +516,8 @@ bool PcapSource::Open() {
         if (!valid_pcap) {
             throw std::runtime_error(std::string("Not a valid .pcap file: \"") + (pcap_path_)+"\"");
         }
-        network = pcap_header_.network;
+        // The link type is stored in the byte order of the file, like the record headers.
+        network = convert_endian_32(pcap_header_.network);
         begin_pos = _p->fpos();
         if (is_pcapng) network = 1;
         return true;
@@ -650,7 +651,10 @@ int PcapSource::nextPcapng() {
         _p->epos();
         return -1;
     }
-    if (block_total_len < 32) {
+    // An Interface Description Block without options is 20 bytes long and still
+    // carries the link type, so it must not be skipped with the other short blocks.
+    const bool is_short_idb = block_type == IDB && block_total_len >= 20;
+    if (block_total_len < 32 && !is_short_idb) {
         if (block_total_len < 12) {
             _p->epos();
             return -1;
